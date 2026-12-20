@@ -94,8 +94,10 @@
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Spacing="1">
-                                    <TextBlock Text="{Binding DisplayText}" Foreground="{Binding PlayerBrush}"
-                                               FontSize="13.5" FontWeight="Normal" TextWrapping="Wrap" />
+                                    <TextBlock TextWrapping="Wrap" FontSize="13.5">
+                                        <Run Text="{Binding PlayerPrefix}" Foreground="{Binding PlayerBrush}" FontWeight="SemiBold" />
+                                        <Run Text="{Binding Translated}" Foreground="#F3F4F6" FontWeight="Normal" />
+                                    </TextBlock>
                                     <TextBlock Text="{Binding OriginalSubtitle}" Foreground="{StaticResource War3MutedBrush}"
                                                FontSize="11.5" TextWrapping="Wrap"
                                                Visibility="{Binding HasSubtitle}" />

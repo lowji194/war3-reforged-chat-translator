@@ -81,7 +81,8 @@ public static class OverlayRenderer
             topY += 24f;
         }
 
-        using var textFont = new Font("Segoe UI", 13.5f, FontStyle.Regular, GraphicsUnit.Point);
+        var fontSize = mode == OverlayDisplayMode.TextOnly ? 14.5f : 13.5f;
+        using var textFont = CreateChatFont(fontSize);
         using var format = new StringFormat(StringFormatFlags.LineLimit)
         {
             Trimming = StringTrimming.EllipsisCharacter
@@ -96,7 +97,7 @@ public static class OverlayRenderer
         {
             var (line, opacity) = visibleEntries[i];
             var size = g.MeasureString(line.DisplayText, textFont, (int)maxTextWidth, format);
-            var lineHeight = Math.Max(22f, size.Height + 3f);
+            var lineHeight = Math.Max(24f, size.Height + 4f);
             if (usedHeight + lineHeight > availableHeight && measured.Count > 0)
             {
                 break;
@@ -107,30 +108,114 @@ public static class OverlayRenderer
 
         measured.Reverse();
         var cursorY = topY;
+        var outlineOffsets = mode == OverlayDisplayMode.TextOnly
+            ? new (float Dx, float Dy)[]
+            {
+                (-1.2f, -1.2f), (0f, -1.2f), (1.2f, -1.2f),
+                (-1.2f, 0f),                 (1.2f, 0f),
+                (-1.2f, 1.2f),  (0f, 1.2f),  (1.2f, 1.2f)
+            }
+            : new (float Dx, float Dy)[]
+            {
+                (-1.0f, -1.0f), (0f, -1.0f), (1.0f, -1.0f),
+                (-1.0f, 0f),                 (1.0f, 0f),
+                (-1.0f, 1.0f),  (0f, 1.0f),  (1.0f, 1.0f)
+            };
 
         foreach (var (line, opacity, lineHeight) in measured)
         {
             var box = new RectangleF(padX, cursorY, maxTextWidth, lineHeight);
-            var shadowAlpha = (int)((mode == OverlayDisplayMode.TextOnly ? 225 : 185) * opacity);
-            using var shadowBrush = new SolidBrush(Color.FromArgb(shadowAlpha, 4, 6, 10));
+            var outlineAlpha = (int)((mode == OverlayDisplayMode.TextOnly ? 245 : 210) * opacity);
+            var shadowAlpha = (int)((mode == OverlayDisplayMode.TextOnly ? 190 : 150) * opacity);
+            using var outlineBrush = new SolidBrush(Color.FromArgb(outlineAlpha, 0, 0, 0));
+            using var shadowBrush = new SolidBrush(Color.FromArgb(shadowAlpha, 0, 0, 0));
 
-            var shadowOffsets = mode == OverlayDisplayMode.TextOnly
-                ? new (float Dx, float Dy)[] { (1f, 1f), (0f, 1f) }
-                : new (float Dx, float Dy)[] { (1f, 1f) };
+            g.DrawString(
+                line.DisplayText,
+                textFont,
+                shadowBrush,
+                new RectangleF(box.X + 1.5f, box.Y + 2.0f, box.Width, box.Height),
+                format);
 
-            foreach (var (dx, dy) in shadowOffsets)
+            foreach (var (dx, dy) in outlineOffsets)
             {
-                var shadowBox = new RectangleF(box.X + dx, box.Y + dy, box.Width, box.Height);
-                g.DrawString(line.DisplayText, textFont, shadowBrush, shadowBox, format);
+                var outlineBox = new RectangleF(box.X + dx, box.Y + dy, box.Width, box.Height);
+                g.DrawString(line.DisplayText, textFont, outlineBrush, outlineBox, format);
             }
 
-            var fgColor = ParseColor(line.ColorHex);
-            using var fgBrush = new SolidBrush(Color.FromArgb((int)(255 * opacity), fgColor.R, fgColor.G, fgColor.B));
-            g.DrawString(line.DisplayText, textFont, fgBrush, box, format);
+            var messageAlpha = (int)(255 * opacity);
+            var prefixLen = FindPlayerPrefixLength(line.DisplayText);
+            if (prefixLen > 0)
+            {
+                // Giống chat gốc trong Warcraft III: thân tin nhắn màu trắng sắc nét, chỉ tên người chơi mang màu người chơi.
+                using var messageBrush = new SolidBrush(Color.FromArgb(messageAlpha, 255, 255, 255));
+                g.DrawString(line.DisplayText, textFont, messageBrush, box, format);
+
+                var playerColor = EnsureLegiblePlayerColor(ParseColor(line.ColorHex));
+                using var playerBrush = new SolidBrush(Color.FromArgb(messageAlpha, playerColor.R, playerColor.G, playerColor.B));
+                using var clipFormat = (StringFormat)format.Clone();
+                clipFormat.SetMeasurableCharacterRanges([new CharacterRange(0, prefixLen)]);
+                var regions = g.MeasureCharacterRanges(line.DisplayText, textFont, box, clipFormat);
+                if (regions.Length > 0)
+                {
+                    var prevClip = g.Clip;
+                    try
+                    {
+                        g.SetClip(regions[0], CombineMode.Intersect);
+                        g.DrawString(line.DisplayText, textFont, playerBrush, box, format);
+                    }
+                    finally
+                    {
+                        g.Clip = prevClip;
+                        foreach (var region in regions)
+                        {
+                            region.Dispose();
+                        }
+                    }
+                }
+            }
+            else
+            {
+                var fgColor = EnsureLegiblePlayerColor(ParseColor(line.ColorHex));
+                using var fgBrush = new SolidBrush(Color.FromArgb(messageAlpha, fgColor.R, fgColor.G, fgColor.B));
+                g.DrawString(line.DisplayText, textFont, fgBrush, box, format);
+            }
+
             cursorY += lineHeight;
         }
 
         return bitmap;
+    }
+
+    private static Font CreateChatFont(float sizePoints)
+    {
+        try
+        {
+            return new Font("Segoe UI Semibold", sizePoints, FontStyle.Regular, GraphicsUnit.Point);
+        }
+        catch
+        {
+            return new Font("Segoe UI", sizePoints, FontStyle.Regular, GraphicsUnit.Point);
+        }
+    }
+
+    internal static int FindPlayerPrefixLength(string displayText)
+    {
+        if (string.IsNullOrEmpty(displayText)) return 0;
+        var colonIdx = displayText.IndexOf(": ", StringComparison.Ordinal);
+        return colonIdx > 0 ? colonIdx + 1 : 0;
+    }
+
+    public static Color EnsureLegiblePlayerColor(Color color)
+    {
+        var luminance = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B;
+        if (luminance >= 135.0) return color;
+
+        var blend = (135.0 - luminance) / (255.0 - luminance);
+        var r = (int)Math.Round(color.R + (255 - color.R) * blend);
+        var g = (int)Math.Round(color.G + (255 - color.G) * blend);
+        var b = (int)Math.Round(color.B + (255 - color.B) * blend);
+        return Color.FromArgb(color.A, Math.Clamp(r, 0, 255), Math.Clamp(g, 0, 255), Math.Clamp(b, 0, 255));
     }
 
     private static GraphicsPath CreateRoundedRect(RectangleF bounds, float radius)

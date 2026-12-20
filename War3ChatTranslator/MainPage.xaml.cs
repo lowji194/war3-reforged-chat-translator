@@ -964,6 +964,7 @@ public sealed class TranslationItem
     public string Direction { get; set; } = "AUTO";
     public string Time { get; set; } = "";
     public string ColorHex { get; set; } = "#E8E8E8";
+    public string PlayerPrefix => $"{PlayerName}: ";
     public string DisplayText => $"{PlayerName}: {Translated}";
     public string OriginalSubtitle => Original;
     public Visibility HasSubtitle =>
@@ -975,18 +976,7 @@ public sealed class TranslationItem
 
     private static Color ParseColor(string hex)
     {
-        try
-        {
-            hex = hex.TrimStart('#');
-            return Color.FromArgb(
-                255,
-                Convert.ToByte(hex[..2], 16),
-                Convert.ToByte(hex.Substring(2, 2), 16),
-                Convert.ToByte(hex.Substring(4, 2), 16));
-        }
-        catch
-        {
-            return Colors.White;
-        }
+        var parsed = OverlayRenderer.EnsureLegiblePlayerColor(OverlayRenderer.ParseColor(hex));
+        return Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B);
     }
 }

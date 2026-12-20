@@ -495,4 +495,24 @@ public sealed class KeyboardAndInputTests
         Assert.Equal(0f, OverlayRenderer.ComputeOpacity(created, created.AddSeconds(17.5)));
         Assert.Equal(0f, OverlayRenderer.ComputeOpacity(created, created.AddSeconds(20.0)));
     }
+
+    [Fact]
+    public void OverlayRenderer_EnsureLegiblePlayerColor_BrightensDarkPurple()
+    {
+        var darkPurple = System.Drawing.Color.FromArgb(255, 0x54, 0x00, 0x81);
+        var boosted = OverlayRenderer.EnsureLegiblePlayerColor(darkPurple);
+        var luminance = 0.299 * boosted.R + 0.587 * boosted.G + 0.114 * boosted.B;
+        Assert.True(luminance >= 134.0);
+        Assert.True(boosted.B > boosted.R && boosted.R > boosted.G);
+
+        var brightCyan = System.Drawing.Color.FromArgb(255, 0x1C, 0xE6, 0xB9);
+        Assert.Equal(brightCyan, OverlayRenderer.EnsureLegiblePlayerColor(brightCyan));
+    }
+
+    [Fact]
+    public void OverlayRenderer_FindPlayerPrefixLength_SplitsAtFirstColonSpace()
+    {
+        Assert.Equal(9, OverlayRenderer.FindPlayerPrefixLength("Dariagan: lần sau tắt đi"));
+        Assert.Equal(0, OverlayRenderer.FindPlayerPrefixLength("System announcement"));
+    }
 }
