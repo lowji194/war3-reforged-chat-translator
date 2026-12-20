@@ -283,6 +283,48 @@ public sealed class GeminiServiceTests
         Assert.Equal(1920 - 460 - 12, x);
         Assert.Equal(1032 - 650 - 12, y);
     }
+
+    [Fact]
+    public void SendInputStructSize_MatchesWin64Requirement()
+    {
+        if (IntPtr.Size == 8)
+        {
+            Assert.Equal(40, System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.INPUT>());
+        }
+    }
+
+    [Fact]
+    public void CalculateLobbyChatInputPoint_LandsInsideSayInputBox()
+    {
+        // Thực tế đo từ Warcraft III Reforged client 1823x1357: ô SAY: ở [177..1122] x [1127..1157].
+        var (x, y) = NativeMethods.CalculateLobbyChatInputPoint(550, 33, 1823, 1357);
+
+        Assert.InRange(x - 550, 200, 1100);
+        Assert.InRange(y - 33, 1125, 1160);
+    }
+
+    [Fact]
+    public void UpdateLatestScreenFromSpan_TracksNewestTransitionByTimestamp()
+    {
+        var payload = Encoding.UTF8.GetBytes(
+            """{"type":"webui","message":"ScreenTransitionInfo","payload":{"screen":"CUSTOM_GAME_LOBBY","type":"Screen","time":"1797759485286"}}""" +
+            """{"type":"webui","message":"ScreenTransitionInfo","payload":{"screen":"LOADING_SCREEN","type":"Screen","time":"1797759853939"}}""" +
+            """{"type":"webui","message":"ScreenTransitionInfo","payload":{"screen":"DISABLED_SCREEN","type":"Screen","time":"1797759890242"}}""");
+
+        var latestTime = -1L;
+        string? latestScreen = null;
+        NativeMethods.UpdateLatestScreenFromSpan(payload, ref latestTime, ref latestScreen);
+
+        Assert.Equal("DISABLED_SCREEN", latestScreen);
+        Assert.False(NativeMethods.IsLobbyScreenName(latestScreen));
+
+        var backToLobby = Encoding.UTF8.GetBytes(
+            """{"type":"webui","message":"ScreenTransitionInfo","payload":{"screen":"CUSTOM_GAME_LOBBY","type":"Screen","time":"1797759999000"}}""");
+        NativeMethods.UpdateLatestScreenFromSpan(backToLobby, ref latestTime, ref latestScreen);
+
+        Assert.Equal("CUSTOM_GAME_LOBBY", latestScreen);
+        Assert.True(NativeMethods.IsLobbyScreenName(latestScreen));
+    }
 }
 
 public sealed class War3MemoryChatReaderTests

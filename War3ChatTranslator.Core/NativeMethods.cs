@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace War3ChatTranslator;
 
@@ -32,9 +33,24 @@ public static class NativeMethods
     internal const uint KEYEVENTF_KEYUP = 0x0002;
     internal const uint KEYEVENTF_UNICODE = 0x0004;
     internal const uint KEYEVENTF_SCANCODE = 0x0008;
+    internal const uint INPUT_MOUSE = 0;
     internal const uint INPUT_KEYBOARD = 1;
+    private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
+    private const uint MOUSEEVENTF_LEFTUP = 0x0004;
+    private const uint ProcessQueryInformation = 0x0400;
+    private const uint ProcessVmRead = 0x0010;
+    private const uint MemCommit = 0x1000;
+    private const uint MemPrivate = 0x20000;
+    private const uint PageReadWrite = 0x04;
+    private const int MaxScreenChunkSize = 4 * 1024 * 1024;
     private const uint CF_UNICODETEXT = 13;
     private const uint GMEM_MOVEABLE = 0x0002;
+
+    private static readonly Regex ScreenTransitionRegex = new(
+        @"""screen""\s*:\s*""(?<screen>[A-Z0-9_]+)""\s*,\s*""type""\s*:\s*""Screen""\s*,\s*""time""\s*:\s*""?(?<time>[0-9]+)""?",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static int _cachedScreenBrowserPid;
 
     internal delegate nint KeyboardProc(int code, nint wParam, nint lParam);
 
@@ -64,11 +80,49 @@ public static class NativeMethods
         public int Y;
     }
 
+    // Trên Windows x64, SendInput đòi hỏi sizeof(INPUT) == 40 (do union chứa MOUSEINPUT dài 32 byte).
     [StructLayout(LayoutKind.Sequential)]
     internal struct INPUT
     {
         public uint type;
-        public KEYBDINPUT keyboard;
+        public INPUTUNION union;
+
+        internal KEYBDINPUT keyboard
+        {
+            readonly get => union.keyboard;
+            set => union.keyboard = value;
+        }
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    internal struct INPUTUNION
+    {
+        [FieldOffset(0)] public MOUSEINPUT mouse;
+        [FieldOffset(0)] public KEYBDINPUT keyboard;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MOUSEINPUT
+    {
+        public int dx;
+        public int dy;
+        public uint mouseData;
+        public uint flags;
+        public uint time;
+        public nint extra;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MemoryBasicInformation
+    {
+        public nint BaseAddress;
+        public nint AllocationBase;
+        public uint AllocationProtect;
+        public ushort PartitionId;
+        public nuint RegionSize;
+        public uint State;
+        public uint Protect;
+        public uint Type;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -104,6 +158,12 @@ public static class NativeMethods
     [DllImport("user32.dll")] internal static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);
     [DllImport("kernel32.dll")] internal static extern uint GetCurrentThreadId();
     [DllImport("kernel32.dll")] internal static extern nint GetModuleHandle(string? moduleName);
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT point);
+    [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern nint OpenProcess(uint access, bool inherit, int processId);
+    [DllImport("kernel32.dll", EntryPoint = "ReadProcessMemory", SetLastError = true)] private static extern unsafe bool ReadProcessMemoryNative(nint process, nint address, byte* buffer, int size, out nuint read);
+    [DllImport("kernel32.dll")] private static extern nuint VirtualQueryEx(nint process, nint address, out MemoryBasicInformation info, nuint length);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool OpenClipboard(nint hWndNewOwner);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool CloseClipboard();
     [DllImport("user32.dll", SetLastError = true)] private static extern bool EmptyClipboard();
@@ -193,6 +253,146 @@ public static class NativeMethods
         var offsetDown = (int)Math.Round(height * 1.20);
         var y = Math.Min(clientY + baseTop + offsetDown, clientY + clientHeight - height - 8);
         return (x, Math.Max(clientY + 8, y), width, height);
+    }
+
+    public static (int X, int Y) CalculateLobbyChatInputPoint(
+        int clientX, int clientY, int clientWidth, int clientHeight)
+    {
+        var scale = Math.Max(0.25, clientHeight / 1080.0);
+        var virtualWidth = clientWidth / scale;
+        var containerWidth = Math.Min(virtualWidth, 1920.0);
+        var containerLeft = (virtualWidth - containerWidth) / 2.0;
+        var leftPanelWidth = Math.Max(300.0, containerWidth - 480.0);
+        var x = clientX + (int)Math.Round((containerLeft + leftPanelWidth * 0.50) * scale);
+        var y = clientY + (int)Math.Round(clientHeight * 0.8417);
+        return (x, y);
+    }
+
+    internal static bool IsLobbyScreenName(string? screen) =>
+        string.Equals(screen, "CUSTOM_GAME_LOBBY", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(screen, "GAME_LOBBY", StringComparison.OrdinalIgnoreCase);
+
+    internal static void UpdateLatestScreenFromSpan(ReadOnlySpan<byte> span, ref long latestTime, ref string? latestScreen)
+    {
+        if (span.IndexOf("\"type\":\"Screen\""u8) < 0 && span.IndexOf("\"type\": \"Screen\""u8) < 0)
+        {
+            return;
+        }
+
+        var text = Encoding.UTF8.GetString(span);
+        foreach (Match match in ScreenTransitionRegex.Matches(text))
+        {
+            if (long.TryParse(match.Groups["time"].Value, out var ts) && ts >= latestTime)
+            {
+                latestTime = ts;
+                latestScreen = match.Groups["screen"].Value;
+            }
+        }
+    }
+
+    public static bool IsWarcraftInLobby()
+    {
+        var processes = Process.GetProcessesByName("BlizzardBrowser");
+        if (processes.Length == 0) return false;
+
+        try
+        {
+            var cachedPid = _cachedScreenBrowserPid;
+            var ordered = processes
+                .OrderByDescending(p => p.Id == cachedPid)
+                .ThenBy(p => SafeGetWorkingSet(p))
+                .ToArray();
+
+            var bestTime = -1L;
+            string? bestScreen = null;
+            var foundPid = 0;
+
+            foreach (var proc in ordered)
+            {
+                var foundInThisProc = ScanBlizzardBrowserScreens(proc.Id, ref bestTime, ref bestScreen);
+                if (foundInThisProc)
+                {
+                    foundPid = proc.Id;
+                    // Network utility process (~48 MB) chuyển toàn bộ ScreenTransitionInfo; tìm thấy ở process nhẹ đầu tiên thì dừng.
+                    if (proc.Id == cachedPid || SafeGetWorkingSet(proc) < 120L * 1024 * 1024)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (foundPid != 0)
+            {
+                _cachedScreenBrowserPid = foundPid;
+            }
+
+            return IsLobbyScreenName(bestScreen);
+        }
+        finally
+        {
+            foreach (var proc in processes)
+            {
+                proc.Dispose();
+            }
+        }
+    }
+
+    private static long SafeGetWorkingSet(Process proc)
+    {
+        try { return proc.WorkingSet64; }
+        catch { return long.MaxValue; }
+    }
+
+    private static unsafe bool ScanBlizzardBrowserScreens(int pid, ref long latestTime, ref string? latestScreen)
+    {
+        var handle = OpenProcess(ProcessQueryInformation | ProcessVmRead, false, pid);
+        if (handle == nint.Zero) return false;
+
+        try
+        {
+            var buffer = new byte[MaxScreenChunkSize];
+            nuint address = 0;
+            var mbiSize = (nuint)Marshal.SizeOf<MemoryBasicInformation>();
+            var foundAny = false;
+
+            while (VirtualQueryEx(handle, (nint)address, out var info, mbiSize) == mbiSize)
+            {
+                var baseAddress = (nuint)info.BaseAddress;
+                var regionSize = info.RegionSize;
+
+                if (info.State == MemCommit &&
+                    info.Type == MemPrivate &&
+                    info.Protect == PageReadWrite &&
+                    regionSize > 0 &&
+                    regionSize <= MaxScreenChunkSize)
+                {
+                    fixed (byte* ptr = buffer)
+                    {
+                        if (ReadProcessMemoryNative(handle, (nint)baseAddress, ptr, (int)regionSize, out var read) && read > 0)
+                        {
+                            var span = buffer.AsSpan(0, (int)read);
+                            var beforeTime = latestTime;
+                            var beforeScreen = latestScreen;
+                            UpdateLatestScreenFromSpan(span, ref latestTime, ref latestScreen);
+                            if (latestTime != beforeTime || !string.Equals(latestScreen, beforeScreen, StringComparison.Ordinal))
+                            {
+                                foundAny = true;
+                            }
+                        }
+                    }
+                }
+
+                var next = baseAddress + regionSize;
+                if (next <= address) break;
+                address = next;
+            }
+
+            return foundAny;
+        }
+        finally
+        {
+            CloseHandle(handle);
+        }
     }
 
     public static (int X, int Y) CalculateBottomRightPinPosition(
@@ -304,37 +504,43 @@ public static class NativeMethods
             }
 
             ReleaseStuckModifiers();
-            await Task.Delay(90, ct);
+            await Task.Delay(70, ct);
 
             var hasPrevText = TryGetClipboardText(out var previousClipboardText);
             var pastedViaClipboard = await TrySetClipboardTextAsync(cleanMessage, ct);
+            var inLobby = IsWarcraftInLobby();
 
-            if (shellType is not null && shell is not null)
+            if (inLobby)
             {
-                SendShellKeys(shellType, shell, "{ENTER}");
-                await Task.Delay(220, ct);
+                // Trong phòng host (Lobby), phím Enter không tự focus ô "SAY:"; cần click đúng ô nhập trước khi dán.
+                if (TryGetWarcraftClientBounds(out var cx, out var cy, out var cw, out var ch))
+                {
+                    var (sayX, sayY) = CalculateLobbyChatInputPoint(cx, cy, cw, ch);
+                    await ClickPointPreservingCursorAsync(sayX, sayY, ct);
+                    await Task.Delay(110, ct);
+                }
 
                 if (pastedViaClipboard)
                 {
-                    SendShellKeys(shellType, shell, "^v");
-                    await Task.Delay(110, ct);
+                    await SendCtrlVAsync(ct);
+                    await Task.Delay(120, ct);
                 }
                 else
                 {
-                    SendShellKeys(shellType, shell, EscapeSendKeys(cleanMessage));
-                    await Task.Delay(180, ct);
+                    await SendTextFastAsync(cleanMessage, ct);
+                    await Task.Delay(160, ct);
                 }
 
-                SendShellKeys(shellType, shell, "{ENTER}");
+                await SendScanKeyAsync(VK_RETURN, ct);
             }
             else
             {
-                SendScanKey(VK_RETURN);
+                await SendScanKeyAsync(VK_RETURN, ct);
                 await Task.Delay(220, ct);
 
                 if (pastedViaClipboard)
                 {
-                    SendCtrlV();
+                    await SendCtrlVAsync(ct);
                     await Task.Delay(110, ct);
                 }
                 else
@@ -343,12 +549,12 @@ public static class NativeMethods
                     await Task.Delay(160, ct);
                 }
 
-                SendScanKey(VK_RETURN);
+                await SendScanKeyAsync(VK_RETURN, ct);
             }
 
             if (pastedViaClipboard && hasPrevText && previousClipboardText is not null)
             {
-                await Task.Delay(140, ct);
+                await Task.Delay(160, ct);
                 await TrySetClipboardTextAsync(previousClipboardText, ct);
             }
         }
@@ -367,18 +573,61 @@ public static class NativeMethods
         return string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 
-    private static void SendCtrlV()
+    private static async Task ClickPointPreservingCursorAsync(int screenX, int screenY, CancellationToken ct)
+    {
+        var hadCursor = GetCursorPos(out var previousCursor);
+        SetCursorPos(screenX, screenY);
+        await Task.Delay(25, ct);
+
+        var inputSize = Marshal.SizeOf<INPUT>();
+        SendInput(1,
+        [
+            new INPUT
+            {
+                type = INPUT_MOUSE,
+                union = new INPUTUNION { mouse = new MOUSEINPUT { flags = MOUSEEVENTF_LEFTDOWN } }
+            }
+        ], inputSize);
+        await Task.Delay(20, ct);
+        SendInput(1,
+        [
+            new INPUT
+            {
+                type = INPUT_MOUSE,
+                union = new INPUTUNION { mouse = new MOUSEINPUT { flags = MOUSEEVENTF_LEFTUP } }
+            }
+        ], inputSize);
+
+        if (hadCursor)
+        {
+            await Task.Delay(15, ct);
+            SetCursorPos(previousCursor.X, previousCursor.Y);
+        }
+    }
+
+    private static async Task SendCtrlVAsync(CancellationToken ct)
     {
         const ushort vkV = 0x56;
         var ctrlSc = (ushort)MapVirtualKey(VK_CONTROL, 0);
         var vSc = (ushort)MapVirtualKey(vkV, 0);
-        SendInput(4,
-        [
-            new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = VK_CONTROL, scanCode = ctrlSc, flags = KEYEVENTF_SCANCODE } },
-            new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = vkV, scanCode = vSc, flags = KEYEVENTF_SCANCODE } },
-            new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = vkV, scanCode = vSc, flags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP } },
-            new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = VK_CONTROL, scanCode = ctrlSc, flags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP } }
-        ], Marshal.SizeOf<INPUT>());
+        var inputSize = Marshal.SizeOf<INPUT>();
+
+        SendInput(1, [new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = VK_CONTROL, scanCode = ctrlSc, flags = KEYEVENTF_SCANCODE } }], inputSize);
+        await Task.Delay(18, ct);
+        SendInput(1, [new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = vkV, scanCode = vSc, flags = KEYEVENTF_SCANCODE } }], inputSize);
+        await Task.Delay(18, ct);
+        SendInput(1, [new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = vkV, scanCode = vSc, flags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP } }], inputSize);
+        await Task.Delay(18, ct);
+        SendInput(1, [new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = VK_CONTROL, scanCode = ctrlSc, flags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP } }], inputSize);
+    }
+
+    private static async Task SendScanKeyAsync(int vk, CancellationToken ct)
+    {
+        var scanCode = (ushort)MapVirtualKey((uint)vk, 0);
+        var inputSize = Marshal.SizeOf<INPUT>();
+        SendInput(1, [new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = (ushort)vk, scanCode = scanCode, flags = KEYEVENTF_SCANCODE } }], inputSize);
+        await Task.Delay(20, ct);
+        SendInput(1, [new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = (ushort)vk, scanCode = scanCode, flags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP } }], inputSize);
     }
 
     private static bool TryGetClipboardText(out string? text)
@@ -467,9 +716,6 @@ public static class NativeMethods
         }
         return false;
     }
-
-    private static void SendShellKeys(Type shellType, object shell, string keys)
-        => shellType.InvokeMember("SendKeys", BindingFlags.InvokeMethod, null, shell, [keys]);
 
     internal static string EscapeSendKeys(string text)
     {
@@ -578,16 +824,6 @@ public static class NativeMethods
                 }
             }
         }
-    }
-
-    private static void SendScanKey(int vk)
-    {
-        var scanCode = (ushort)MapVirtualKey((uint)vk, 0);
-        SendInput(2,
-        [
-            new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = (ushort)vk, scanCode = scanCode, flags = KEYEVENTF_SCANCODE } },
-            new INPUT { type = INPUT_KEYBOARD, keyboard = new KEYBDINPUT { virtualKey = (ushort)vk, scanCode = scanCode, flags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP } }
-        ], Marshal.SizeOf<INPUT>());
     }
 
     private static void AppendScanKey(List<INPUT> inputs, ushort scanCode, bool keyUp)
