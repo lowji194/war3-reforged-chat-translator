@@ -42,8 +42,8 @@
 
 | Hotkey | Action |
 | :--- | :--- |
-| `Enter` | Open the translator input box, translate, and paste/send into Warcraft III |
-| `Shift + Enter` | Bypass the translator and open native Warcraft III chat |
+| `Shift + Enter` | Open the translator input box, translate, and paste/send into Warcraft III |
+| `Enter` | Open and send native Warcraft III chat directly |
 | `Esc` *(in translator input)* | Clear input and return focus to Warcraft III |
 
 ## Download

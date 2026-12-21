@@ -42,8 +42,8 @@
 
 | Phím tắt | Chức năng |
 | :--- | :--- |
-| `Enter` | Mở ô nhập của tool, dịch và dán/gửi thẳng vào Warcraft III |
-| `Shift + Enter` | Bỏ qua tool, mở khung chat gốc của Warcraft III |
+| `Shift + Enter` | Mở ô nhập của tool, dịch và dán/gửi thẳng vào Warcraft III |
+| `Enter` | Mở và gửi khung chat gốc của Warcraft III bình thường |
 | `Esc` *(tại ô nhập của tool)* | Xóa ô nhập và trả focus về Warcraft III |
 
 ## Tải bản phát hành

@@ -168,7 +168,7 @@ public sealed partial class MainPage : Page
             AiTabButton.Content = T("Cài đặt AI", "AI Settings");
 
             HistoryHeaderText.Text = T("LỊCH SỬ CHAT", "CHAT HISTORY");
-            ShiftHintText.Text = T("Shift+Enter: chat gốc", "Shift+Enter: native chat");
+            ShiftHintText.Text = T("Enter: chat gốc", "Enter: native chat");
             SendButton.Content = T("Dịch & Gửi", "Translate & Send");
 
             AutoToggle.OffContent = T("Tắt", "Off");
@@ -562,8 +562,8 @@ public sealed partial class MainPage : Page
     {
         var outLang = GetSettingsSnapshot().OutgoingTargetLanguage;
         OutgoingBox.PlaceholderText = T(
-            $"Enter trong game/phòng host → dịch sang {outLang}",
-            $"Press Enter in-game/lobby to translate → {outLang}");
+            $"Shift+Enter trong game/phòng host → dịch sang {outLang}",
+            $"Press Shift+Enter in-game/lobby to translate → {outLang}");
     }
 
     private async void TestTranslate_Click(object sender, RoutedEventArgs e)
@@ -707,7 +707,7 @@ public sealed partial class MainPage : Page
         _monitor.StatusChanged += OnMonitorStatus;
         _monitor.Start();
 
-        SetStatus(T("Đang theo dõi Warcraft III. Enter mở ô dịch.", "Watching Warcraft III. Press Enter to translate."), StatusKind.Success);
+        SetStatus(T("Đang theo dõi Warcraft III. Shift+Enter mở ô dịch.", "Watching Warcraft III. Press Shift+Enter to translate."), StatusKind.Success);
         UpdateOverlayState();
     }
 

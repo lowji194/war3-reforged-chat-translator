@@ -6,7 +6,6 @@ public sealed class KeyboardInterceptor : IDisposable
 {
     private nint _hook;
     private NativeMethods.KeyboardProc? _callback;
-    private bool _nativeChatActive;
     private bool _enterDown;
     private bool _consumeEnter;
 
@@ -25,13 +24,12 @@ public sealed class KeyboardInterceptor : IDisposable
             0);
         if (_hook == nint.Zero)
         {
-            throw new InvalidOperationException("Không thể đăng ký phím Enter toàn cục.");
+            throw new InvalidOperationException("Không thể đăng ký phím Shift+Enter toàn cục.");
         }
     }
 
     public void Stop()
     {
-        _nativeChatActive = false;
         _enterDown = false;
         _consumeEnter = false;
         if (_hook != nint.Zero)
@@ -51,22 +49,12 @@ public sealed class KeyboardInterceptor : IDisposable
             if (vkCode == NativeMethods.VK_RETURN)
             {
                 _enterDown = false;
+                _consumeEnter = false;
             }
             return false;
         }
 
-        if (msg != NativeMethods.WM_KEYDOWN || !warcraftForeground)
-        {
-            return false;
-        }
-
-        if (vkCode == NativeMethods.VK_ESCAPE)
-        {
-            _nativeChatActive = false;
-            return false;
-        }
-
-        if (vkCode != NativeMethods.VK_RETURN)
+        if (msg != NativeMethods.WM_KEYDOWN || !warcraftForeground || vkCode != NativeMethods.VK_RETURN)
         {
             return false;
         }
@@ -79,15 +67,9 @@ public sealed class KeyboardInterceptor : IDisposable
         _enterDown = true;
         _consumeEnter = false;
 
-        if (_nativeChatActive)
+        // Enter thường giữ nguyên cho chat gốc của Warcraft III; Shift+Enter mở ô dịch.
+        if (!shiftDown || !ChatCaptureEnabled)
         {
-            _nativeChatActive = false;
-            return false;
-        }
-
-        if (shiftDown || !ChatCaptureEnabled)
-        {
-            _nativeChatActive = true;
             return false;
         }
 
@@ -101,8 +83,8 @@ public sealed class KeyboardInterceptor : IDisposable
         if (code >= 0)
         {
             var vkCode = Marshal.ReadInt32(lParam);
-            // Chỉ xử lý Enter / Esc; mọi phím chữ cái (và chuỗi phím IME tiếng Việt UniKey/EVKey) đi thẳng không trễ.
-            if (vkCode == NativeMethods.VK_RETURN || vkCode == NativeMethods.VK_ESCAPE)
+            // Chỉ xử lý Enter (Shift+Enter mở ô dịch); mọi phím chữ cái và phím khác đi thẳng không trễ.
+            if (vkCode == NativeMethods.VK_RETURN)
             {
                 var data = Marshal.PtrToStructure<NativeMethods.KBDLLHOOKSTRUCT>(lParam);
                 var isInjected = (data.flags & NativeMethods.LLKHF_INJECTED) != 0;

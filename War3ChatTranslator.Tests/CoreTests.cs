@@ -408,27 +408,28 @@ public sealed class KeyboardAndInputTests
     {
         var interceptor = new KeyboardInterceptor { ChatCaptureEnabled = true };
 
-        // Enter thường khi Warcraft foreground -> chặn và mở ô dịch.
-        var suppress1 = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, false, false, true, out var invoke1);
-        Assert.True(suppress1);
-        Assert.True(invoke1);
+        // Enter thường khi Warcraft foreground -> bỏ qua cho chat gốc của game.
+        var suppressPlain = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, false, false, true, out var invokePlain);
+        Assert.False(suppressPlain);
+        Assert.False(invokePlain);
         interceptor.ProcessKeyEvent(NativeMethods.WM_KEYUP, NativeMethods.VK_RETURN, false, false, true, out _);
 
-        // Enter được bơm từ SendInput (injected) -> luôn bỏ qua.
-        var suppressInjected = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, true, false, true, out var invokeInjected);
+        // Shift+Enter -> chặn và mở ô dịch của tool.
+        var suppressShift = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, false, true, true, out var invokeShift);
+        Assert.True(suppressShift);
+        Assert.True(invokeShift);
+        interceptor.ProcessKeyEvent(NativeMethods.WM_KEYUP, NativeMethods.VK_RETURN, false, true, true, out _);
+
+        // Enter/Shift+Enter được bơm từ SendInput (injected) -> luôn bỏ qua.
+        var suppressInjected = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, true, true, true, out var invokeInjected);
         Assert.False(suppressInjected);
         Assert.False(invokeInjected);
 
-        // Shift+Enter -> mở chat gốc của game, không gọi tool.
-        var suppressShift = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, false, true, true, out var invokeShift);
-        Assert.False(suppressShift);
-        Assert.False(invokeShift);
-        interceptor.ProcessKeyEvent(NativeMethods.WM_KEYUP, NativeMethods.VK_RETURN, false, false, true, out _);
-
-        // Enter tiếp theo dùng để gửi chat gốc -> không chặn.
-        var suppressSendNative = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, false, false, true, out var invokeNative);
-        Assert.False(suppressSendNative);
-        Assert.False(invokeNative);
+        // Khi tắt theo dõi -> Shift+Enter cũng đi thẳng vào game.
+        interceptor.ChatCaptureEnabled = false;
+        var suppressDisabled = interceptor.ProcessKeyEvent(NativeMethods.WM_KEYDOWN, NativeMethods.VK_RETURN, false, true, true, out var invokeDisabled);
+        Assert.False(suppressDisabled);
+        Assert.False(invokeDisabled);
     }
 
     [Fact]
