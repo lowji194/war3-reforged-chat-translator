@@ -162,8 +162,8 @@ public sealed class ChatMonitor : IDisposable
                         {
                             var fallbackLabel = res.UsedProvider == AiProviderKind.Gemini ? "Gemini" : "AI Custom";
                             PublishStatus(isEn
-                                ? $"Primary AI failed → fallback {fallbackLabel}"
-                                : $"AI chính lỗi → tự động fallback {fallbackLabel}");
+                                ? $"Primary AI unavailable → using backup {fallbackLabel}"
+                                : $"AI chính gặp lỗi → chuyển sang dự phòng {fallbackLabel}");
                         }
 
                         TranslationReady?.Invoke(new TranslatedChatEvent(

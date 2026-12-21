@@ -38,7 +38,7 @@
             <Button x:Name="DonateButton" Grid.Column="2" Content="♥ Donate" Height="38" Padding="9,6"
                     Style="{StaticResource War3GoldButtonStyle}" Click="DonateButton_Click"
                     ToolTipService.ToolTip="Ủng hộ tác giả (https://theloi.io.vn/pay)" />
-            <Button x:Name="UiLangButton" Grid.Column="3" Content="VI" Width="40" Height="38"
+            <Button x:Name="UiLangButton" Grid.Column="3" Content="VI" Width="44" Height="38" Padding="0"
                     Style="{StaticResource War3GoldButtonStyle}" Click="UiLangButton_Click"
                     ToolTipService.ToolTip="Switch UI language (VI / EN)" />
         </Grid>
@@ -178,15 +178,15 @@
                 <!-- Chọn AI mặc định & Fallback 2 chiều -->
                 <Border Style="{StaticResource War3CardStyle}">
                     <StackPanel Spacing="8">
-                        <TextBlock x:Name="AiSourceHeader" Text="NGUỒN AI &amp; FALLBACK 2 CHIỀU" FontSize="11.5" FontWeight="Bold"
+                        <TextBlock x:Name="AiSourceHeader" Text="NGUỒN AI &amp; DỰ PHÒNG" FontSize="11.5" FontWeight="Bold"
                                    Foreground="{StaticResource War3GoldBrush}" CharacterSpacing="60" />
                         <ComboBox x:Name="PrimaryProviderBox" Header="AI mặc định" HorizontalAlignment="Stretch"
                                   SelectionChanged="SettingsCombo_SelectionChanged">
                             <x:String>Gemini (Google AI)</x:String>
-                            <x:String>AI Custom (OpenAI-Compatible)</x:String>
+                            <x:String>AI Custom</x:String>
                         </ComboBox>
                         <ToggleSwitch x:Name="FallbackToggle"
-                                      Header="Tự động fallback 2 chiều (Gemini ⇄ AI Custom)"
+                                      Header="Tự động chuyển AI dự phòng (Gemini ⇄ AI Custom)"
                                       OffContent="Tắt" OnContent="Bật" Toggled="FallbackToggle_Toggled" />
                     </StackPanel>
                 </Border>
@@ -250,11 +250,11 @@
                                    Foreground="{StaticResource War3GoldBrush}" CharacterSpacing="60" />
                         <TextBlock x:Name="CustomHintText" FontSize="11.5" TextWrapping="Wrap"
                                    Foreground="{StaticResource War3MutedBrush}"
-                                   Text="Chuẩn OpenAI /v1/chat/completions (VD: OpenAI, OpenRouter, Ollama…)" />
-                        <TextBox x:Name="CustomEndpointBox" Header="Endpoint URL"
+                                   Text="Hỗ trợ dịch vụ AI chuẩn OpenAI (OpenAI, OpenRouter, Ollama…)" />
+                        <TextBox x:Name="CustomEndpointBox" Header="API URL"
                                  PlaceholderText="https://api.openai.com/v1/chat/completions"
                                  LostFocus="CustomConfig_LostFocus" />
-                        <TextBox x:Name="CustomKeyBox" Header="API Key (Bearer token, để trống nếu không cần)"
+                        <TextBox x:Name="CustomKeyBox" Header="API Key (để trống nếu không cần)"
                                  PlaceholderText="sk-..." LostFocus="CustomConfig_LostFocus" />
                         <Grid ColumnSpacing="6">
                             <Grid.ColumnDefinitions>
@@ -282,7 +282,7 @@
                     <StackPanel Spacing="8">
                         <TextBlock x:Name="OverlayCardHeader" Text="HIỂN THỊ OVERLAY TRONG GAME" FontSize="11.5" FontWeight="Bold"
                                    Foreground="{StaticResource War3GoldBrush}" CharacterSpacing="60" />
-                        <ComboBox x:Name="OverlayModeSettingsBox" Header="Kiểu Overlay (click xuyên qua)"
+                        <ComboBox x:Name="OverlayModeSettingsBox" Header="Kiểu hiển thị Overlay"
                                   HorizontalAlignment="Stretch"
                                   SelectionChanged="OverlayModeSettingsBox_SelectionChanged">
                             <x:String>Cả khung overlay</x:String>

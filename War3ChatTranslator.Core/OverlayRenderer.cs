@@ -76,7 +76,7 @@ public static class OverlayRenderer
 
             using var headerFont = new Font("Segoe UI", 9.5f, FontStyle.Bold, GraphicsUnit.Point);
             using var headerBrush = new SolidBrush(Color.FromArgb((int)(235 * maxOpacity), 200, 155, 60));
-            var headerText = isEnglish ? "WAR3 CHAT • CLICK-THROUGH" : "WAR3 CHAT • CLICK XUYÊN QUA";
+            var headerText = isEnglish ? "WARCRAFT III CHAT" : "TRÒ CHUYỆN WARCRAFT III";
             g.DrawString(headerText, headerFont, headerBrush, padX, topY);
             topY += 24f;
         }

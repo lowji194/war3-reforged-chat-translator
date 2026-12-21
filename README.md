@@ -2,7 +2,7 @@
   <img src="War3ChatTranslator/Assets/AppLogo.png" width="128" alt="War3 Chat Translator Logo" />
 </p>
 
-<h1 align="center">War3 Chat Translator — Direct Hook</h1>
+<h1 align="center">War3 Reforged Chat Translator</h1>
 
 <p align="center">
   Real-time chat translator and in-game overlay for <strong>Warcraft III (Classic &amp; Reforged)</strong> — works both in <strong>Host Room (Lobby)</strong> and <strong>In-Game</strong>.
@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lowji194/war3-chat-translator-direct-hook/releases/latest">
-    <img src="https://img.shields.io/github/v/release/lowji194/war3-chat-translator-direct-hook?label=Release&color=c89b3c&style=for-the-badge" alt="Latest Release" />
+  <a href="https://github.com/lowji194/war3-reforged-chat-translator/releases/latest">
+    <img src="https://img.shields.io/github/v/release/lowji194/war3-reforged-chat-translator?label=Release&color=c89b3c&style=for-the-badge" alt="Latest Release" />
   </a>
-  <a href="https://github.com/lowji194/war3-chat-translator-direct-hook/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip">
+  <a href="https://github.com/lowji194/war3-reforged-chat-translator/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip">
     <img src="https://img.shields.io/badge/Download-v1.0.0%20Portable%20(Win64)-2ea44f?style=for-the-badge" alt="Download v1.0.0 Portable" />
   </a>
   <img src="https://img.shields.io/badge/OS-Windows%2010%20%2F%2011%20(64--bit)-0078d4?style=for-the-badge" alt="Windows 10/11 64-bit" />
@@ -30,23 +30,23 @@
 
 ## What It Does
 
-**War3 Chat Translator** helps you read and chat effortlessly with international players in **Warcraft III** without alt-tabbing to a translator app:
+**War3 Reforged Chat Translator** helps you read and chat effortlessly with international players in **Warcraft III** without alt-tabbing to a translator app:
 
 - **Instant Chat Translation (Lobby & In-Game):** Automatically translates incoming chat from Allies, All, Observers, Private messages, and Host Room lobbies without slow screen capture.
-- **Click-Through In-Game Overlay:** Shows translated chat cleanly over the game for 15 seconds and gently fades out — never blocking your mouse clicks or interrupting gameplay. Choose between:
+- **In-Game Chat Overlay:** Shows translated chat cleanly over the game for 15 seconds and gently fades out — never blocking your mouse clicks or interrupting gameplay. Choose between:
   - **Boxed overlay:** Classic dark Warcraft-themed frame.
   - **Text only:** Transparent background with crisp outlined text matching Warcraft III chat legibility.
 - **Quick Reply (`Shift + Enter`):** Type in your own language (with full accent/Unicode support) and send the translated message straight into the game or host room chat, while keeping `Enter` free for normal game chat.
 - **Smart Self-Chat Filter:** Add your player name to skip translating your own messages, plus automatic filtering for messages sent from the tool.
-- **Dual AI & Auto-Backup:** Works with **Google Gemini** (free tier available) and optional **AI Custom** endpoints, automatically switching to your backup AI if the primary provider fails.
+- **Flexible AI & Auto-Backup:** Works with **Google Gemini** (free tier available) and optional **AI Custom** endpoints, automatically switching to your backup AI if the primary provider fails.
 - **Clean & Convenient UI:** Compact Warcraft-styled window with **Pin to corner**, **VI / EN** interface switch, chronological chat history (newest at the bottom with auto-scroll), and a **Test Translate** button.
 
 ---
 
 ## Download
 
-- **Latest Release Page:** [GitHub Releases (Latest)](https://github.com/lowji194/war3-chat-translator-direct-hook/releases/latest) *(all versions: [Releases](https://github.com/lowji194/war3-chat-translator-direct-hook/releases))*
-- **Direct Download (`v1.0.0` Portable Win64):** [War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip](https://github.com/lowji194/war3-chat-translator-direct-hook/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip)
+- **Latest Release Page:** [GitHub Releases (Latest)](https://github.com/lowji194/war3-reforged-chat-translator/releases/latest) *(all versions: [Releases](https://github.com/lowji194/war3-reforged-chat-translator/releases))*
+- **Direct Download (`v1.0.0` Portable Win64):** [Download Portable Archive (v1.0.0)](https://github.com/lowji194/war3-reforged-chat-translator/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip)
 
 ---
 
@@ -58,13 +58,13 @@ You only need a Google account to get a free **Gemini API key** in about 1 minut
 2. Select **Get API key** in the menu, then click **Create API key**.
 3. Choose an existing project or click **Create API key in new project**.
 4. Copy the key that appears (it starts with `AIza...`) and keep it private.
-5. Open **War3 Chat Translator** → go to the **AI Settings** tab → paste it into **Gemini API key** → choose a model from the auto-loaded list → click **Save & Test**.
+5. Open **War3 Reforged Chat Translator** → go to the **AI Settings** tab → paste it into **Gemini API key** → choose a model from the auto-loaded list → click **Save & Test**.
 
 ---
 
 ## How to Use
 
-1. **Download & Extract:** Download the portable `.zip` from [GitHub Releases](https://github.com/lowji194/war3-chat-translator-direct-hook/releases/latest), extract it anywhere, and launch the app.
+1. **Download & Extract:** Download the portable `.zip` from [GitHub Releases](https://github.com/lowji194/war3-reforged-chat-translator/releases/latest), extract it anywhere, and launch the app.
 2. **Display Mode Tip:** In Warcraft III **Options → Video**, set **Window Mode** to **Windowed (Fullscreen) / Borderless** or **Windowed** so the overlay can appear on top of the game.
 3. **Configure Languages & Name:** Open the **AI Settings** tab:
    - **Incoming target language:** The language you want to read (e.g., `English`, `Vietnamese`).

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="Warcraft III Chat Translator"
+    Title="War3 Reforged Chat Translator"
     mc:Ignorable="d">
     <Window.SystemBackdrop>
         <MicaBackdrop Kind="BaseAlt" />
@@ -18,8 +18,7 @@
         </Grid.RowDefinitions>
 
         <TitleBar x:Name="AppTitleBar"
-                  Title="WAR3 CHAT TRANSLATOR"
-                  Subtitle="Direct Hook • Dual AI" />
+                  Title="War3 Reforged Chat Translator" />
 
         <Frame x:Name="RootFrame" Grid.Row="1" />
     </Grid>

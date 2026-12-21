@@ -2,7 +2,7 @@
   <img src="War3ChatTranslator/Assets/AppLogo.png" width="128" alt="Logo War3 Chat Translator" />
 </p>
 
-<h1 align="center">War3 Chat Translator — Direct Hook</h1>
+<h1 align="center">War3 Reforged Chat Translator</h1>
 
 <p align="center">
   Công cụ dịch chat theo thời gian thực kèm overlay ngay trên màn hình cho <strong>Warcraft III (Classic &amp; Reforged)</strong> — hỗ trợ cả <strong>phòng host (Lobby)</strong> lẫn <strong>trong trận</strong>.
@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lowji194/war3-chat-translator-direct-hook/releases/latest">
-    <img src="https://img.shields.io/github/v/release/lowji194/war3-chat-translator-direct-hook?label=Release&color=c89b3c&style=for-the-badge" alt="Phiên bản mới nhất" />
+  <a href="https://github.com/lowji194/war3-reforged-chat-translator/releases/latest">
+    <img src="https://img.shields.io/github/v/release/lowji194/war3-reforged-chat-translator?label=Release&color=c89b3c&style=for-the-badge" alt="Phiên bản mới nhất" />
   </a>
-  <a href="https://github.com/lowji194/war3-chat-translator-direct-hook/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip">
+  <a href="https://github.com/lowji194/war3-reforged-chat-translator/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip">
     <img src="https://img.shields.io/badge/T%E1%BA%A3i%20b%E1%BA%A3n%20ch%E1%BA%A1y-v1.0.0%20Portable%20(Win64)-2ea44f?style=for-the-badge" alt="Tải v1.0.0 Portable" />
   </a>
   <img src="https://img.shields.io/badge/H%E1%BB%87%20%C4%91i%E1%BB%81u%20h%C3%A0nh-Windows%2010%20%2F%2011%20(64--bit)-0078d4?style=for-the-badge" alt="Windows 10/11 64-bit" />
@@ -30,7 +30,7 @@
 
 ## Giới thiệu
 
-**War3 Chat Translator** giúp bạn đọc hiểu và giao tiếp mượt mà với người chơi nước ngoài trong **Warcraft III** mà không cần thoát ra ngoài để copy dịch:
+**War3 Reforged Chat Translator** giúp bạn đọc hiểu và giao tiếp mượt mà với người chơi nước ngoài trong **Warcraft III** mà không cần thoát ra ngoài để copy dịch:
 
 - **Dịch chat tức thì cả phòng host & trong trận:** Tự động bắt và dịch tin nhắn từ Đồng đội, Chat tổng, Quan sát viên, Nhắn riêng và phòng chờ host mà không gây giật lag như quét ảnh màn hình.
 - **Overlay nổi ngay trong game (click chuột xuyên qua):** Hiển thị bản dịch trên màn hình trong 15 giây rồi tự mờ dần, hoàn toàn không che thao tác chuột hay cướp điều khiển:
@@ -45,8 +45,8 @@
 
 ## Tải bản phát hành
 
-- **Trang Release mới nhất:** [GitHub Releases (Latest)](https://github.com/lowji194/war3-chat-translator-direct-hook/releases/latest) *(xem tất cả phiên bản: [Releases](https://github.com/lowji194/war3-chat-translator-direct-hook/releases))*
-- **Tải trực tiếp (`v1.0.0` Portable Win64):** [War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip](https://github.com/lowji194/war3-chat-translator-direct-hook/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip)
+- **Trang Release mới nhất:** [GitHub Releases (Latest)](https://github.com/lowji194/war3-reforged-chat-translator/releases/latest) *(xem tất cả phiên bản: [Releases](https://github.com/lowji194/war3-reforged-chat-translator/releases))*
+- **Tải trực tiếp (`v1.0.0` Portable Win64):** [Tải gói Portable (v1.0.0)](https://github.com/lowji194/war3-reforged-chat-translator/releases/download/v1.0.0/War3ChatTranslator-DirectHook-v1.0.0-win-x64.zip)
 
 ---
 
@@ -58,13 +58,13 @@ Bạn chỉ cần có tài khoản Google để lấy **Gemini API key** trong k
 2. Chọn mục **Get API key** ở thanh menu → nhấn **Create API key**.
 3. Chọn một dự án có sẵn hoặc nhấn **Create API key in new project** để tạo mới.
 4. Nhấn **Copy** để sao chép đoạn mã key (bắt đầu bằng `AIza...`) và giữ kín key này.
-5. Mở **War3 Chat Translator** → sang tab **Cài đặt AI** → dán vào ô **Gemini API key** → chọn model từ danh sách tự tải → nhấn **Lưu & Test**.
+5. Mở **War3 Reforged Chat Translator** → sang tab **Cài đặt AI** → dán vào ô **Gemini API key** → chọn model từ danh sách tự tải → nhấn **Lưu & Test**.
 
 ---
 
 ## Hướng dẫn sử dụng
 
-1. **Tải và mở app:** Tải gói `.zip` từ [GitHub Releases](https://github.com/lowji194/war3-chat-translator-direct-hook/releases/latest), giải nén rồi mở file chạy của tool.
+1. **Tải và mở app:** Tải gói `.zip` từ [GitHub Releases](https://github.com/lowji194/war3-reforged-chat-translator/releases/latest), giải nén rồi mở file chạy của tool.
 2. **Mẹo hiển thị Overlay:** Trong phần **Cài đặt Hình ảnh (Video)** của Warcraft III, nên chọn chế độ **Windowed (Fullscreen) / Borderless** hoặc **Windowed** để Overlay hiện nổi lên trên game.
 3. **Cài đặt ngôn ngữ & tên tài khoản:** Mở tab **Cài đặt AI**:
    - **Chat đến dịch sang:** Ngôn ngữ bạn muốn đọc (mặc định `Vietnamese`).

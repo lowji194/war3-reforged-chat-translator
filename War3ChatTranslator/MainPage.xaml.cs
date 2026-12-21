@@ -199,9 +199,9 @@ public sealed partial class MainPage : Page
                 "VD: TenCuaBan hoặc Ten#1234 (cách nhau dấu ,)",
                 "e.g. YourName or Name#1234 (comma-separated)");
 
-            AiSourceHeader.Text = T("NGUỒN AI & FALLBACK 2 CHIỀU", "AI SOURCE & 2-WAY FALLBACK");
+            AiSourceHeader.Text = T("NGUỒN AI & DỰ PHÒNG", "AI SOURCE & BACKUP");
             PrimaryProviderBox.Header = T("AI mặc định", "Default AI");
-            FallbackToggle.Header = T("Tự động fallback 2 chiều (Gemini ⇄ AI Custom)", "Auto 2-way fallback (Gemini ⇄ AI Custom)");
+            FallbackToggle.Header = T("Tự động chuyển AI dự phòng (Gemini ⇄ AI Custom)", "Auto-switch backup AI (Gemini ⇄ AI Custom)");
             FallbackToggle.OffContent = T("Tắt", "Off");
             FallbackToggle.OnContent = T("Bật", "On");
 
@@ -216,10 +216,10 @@ public sealed partial class MainPage : Page
 
             CustomCardHeader.Text = T("CẤU HÌNH AI CUSTOM", "AI CUSTOM SETTINGS");
             CustomHintText.Text = T(
-                "Chuẩn OpenAI /v1/chat/completions (VD: OpenAI, OpenRouter, Ollama…)",
-                "OpenAI-compatible /v1/chat/completions (e.g. OpenAI, OpenRouter, Ollama…)");
-            CustomEndpointBox.Header = "Endpoint URL";
-            CustomKeyBox.Header = T("API Key (Bearer token, để trống nếu không cần)", "API Key (Bearer token, optional)");
+                "Hỗ trợ dịch vụ AI chuẩn OpenAI (OpenAI, OpenRouter, Ollama…)",
+                "Supports OpenAI-compatible services (OpenAI, OpenRouter, Ollama…)");
+            CustomEndpointBox.Header = "API URL";
+            CustomKeyBox.Header = T("API Key (để trống nếu không cần)", "API Key (optional)");
             CustomModelBox.Header = T("Model AI Custom", "AI Custom Model");
             SaveCustomButton.Content = T("Lưu & Test", "Save & Test");
 
@@ -234,7 +234,7 @@ public sealed partial class MainPage : Page
                 "Pin window to bottom-right corner (Always on top)"));
 
             OverlayCardHeader.Text = T("HIỂN THỊ OVERLAY TRONG GAME", "IN-GAME OVERLAY");
-            OverlayModeSettingsBox.Header = T("Kiểu Overlay (click xuyên qua)", "Overlay mode (click-through)");
+            OverlayModeSettingsBox.Header = T("Kiểu hiển thị Overlay", "Overlay display style");
 
             UpdateOutgoingPlaceholder();
         }
@@ -564,8 +564,8 @@ public sealed partial class MainPage : Page
     {
         var outLang = GetSettingsSnapshot().OutgoingTargetLanguage;
         OutgoingBox.PlaceholderText = T(
-            $"Shift+Enter trong game/phòng host → dịch sang {outLang}",
-            $"Press Shift+Enter in-game/lobby to translate → {outLang}");
+            $"Shift+Enter trong game → dịch {outLang}",
+            $"Shift+Enter in game → {outLang}");
     }
 
     private async void TestTranslate_Click(object sender, RoutedEventArgs e)
@@ -806,7 +806,9 @@ public sealed partial class MainPage : Page
 
     private void OnMonitorStatus(string message) => DispatcherQueue.TryEnqueue(() =>
     {
-        var kind = message.Contains("fallback", StringComparison.OrdinalIgnoreCase)
+        var kind = message.Contains("dự phòng", StringComparison.OrdinalIgnoreCase) ||
+                   message.Contains("backup", StringComparison.OrdinalIgnoreCase) ||
+                   message.Contains("fallback", StringComparison.OrdinalIgnoreCase)
             ? StatusKind.Warning
             : message.StartsWith("Lỗi", StringComparison.OrdinalIgnoreCase) || message.Contains("error", StringComparison.OrdinalIgnoreCase)
                 ? StatusKind.Error
@@ -862,7 +864,7 @@ public sealed partial class MainPage : Page
             var fallbackName = res.UsedProvider == AiProviderKind.Gemini ? "Gemini" : "AI Custom";
             SetStatus(
                 res.UsedFallback
-                    ? T($"Đã gửi qua fallback {fallbackName}: {res.Text}", $"Sent via fallback {fallbackName}: {res.Text}")
+                    ? T($"Đã gửi qua AI dự phòng ({fallbackName}): {res.Text}", $"Sent via backup AI ({fallbackName}): {res.Text}")
                     : T($"Đã gửi: {res.Text}", $"Sent: {res.Text}"),
                 res.UsedFallback ? StatusKind.Warning : StatusKind.Success);
         }
