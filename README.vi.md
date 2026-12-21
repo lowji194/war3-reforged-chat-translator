@@ -24,6 +24,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/preview-ui.png" width="380" alt="Giao diện War3 Chat Translator" />
+</p>
+
 ## Giới thiệu
 
 **War3 Chat Translator** giúp bạn đọc hiểu và giao tiếp mượt mà với người chơi nước ngoài trong **Warcraft III** mà không cần thoát ra ngoài để copy dịch:

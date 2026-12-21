@@ -24,6 +24,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/preview-ui.png" width="380" alt="War3 Chat Translator Interface" />
+</p>
+
 ## What It Does
 
 **War3 Chat Translator** helps you read and chat effortlessly with international players in **Warcraft III** without alt-tabbing to a translator app:
