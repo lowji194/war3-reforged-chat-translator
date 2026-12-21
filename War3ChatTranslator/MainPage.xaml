@@ -85,6 +85,11 @@
                                    FontSize="11" Foreground="{StaticResource War3MutedBrush}" />
                     </Grid>
                     <ListView x:Name="TranslationsList" Grid.Row="1" ItemsSource="{x:Bind TranslationItems}" SelectionMode="None">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsStackPanel ItemsUpdatingScrollMode="KeepLastItemInView" />
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="Padding" Value="2,4" />

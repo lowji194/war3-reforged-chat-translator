@@ -26,6 +26,7 @@ public sealed partial class MainPage : Page
     private ChatMonitor? _monitor;
     private OverlayWindow? _overlay;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _overlayTimer;
+    private ScrollViewer? _historyScrollViewer;
     private bool _loadingUi = true;
     private bool _isEnglish;
 
@@ -369,6 +370,7 @@ public sealed partial class MainPage : Page
         ChatPanel.Visibility = Visibility.Visible;
         SettingsPanel.Visibility = Visibility.Collapsed;
         UpdateTabStyles(isChatTab: true);
+        ScrollHistoryToBottom();
     }
 
     private void AiTab_Click(object sender, RoutedEventArgs e)
@@ -797,11 +799,7 @@ public sealed partial class MainPage : Page
             item.PlayerName,
             item.Direction,
             item.ColorHex);
-        TranslationItems.Insert(0, entry);
-        while (TranslationItems.Count > 500)
-        {
-            TranslationItems.RemoveAt(TranslationItems.Count - 1);
-        }
+        AppendTranslationEntry(entry);
         _overlay?.AddMessage(new OverlayChatLine(entry.DisplayText, entry.ColorHex, DateTime.UtcNow));
         SyncOverlayPlacement();
     });
@@ -857,7 +855,7 @@ public sealed partial class MainPage : Page
 
             var youLabel = T("Bạn", "You");
             var entry = new TranslationItem(input, res.Text, youLabel, res.UsedFallback ? "FALLBACK" : "OUT", "#3F81F5");
-            TranslationItems.Insert(0, entry);
+            AppendTranslationEntry(entry);
             OutgoingBox.Text = "";
             _monitor?.RegisterOutgoingEcho(res.Text);
             await NativeMethods.SendWarcraftChatAsync(res.Text);
@@ -886,6 +884,48 @@ public sealed partial class MainPage : Page
         TestTranslateButton.IsEnabled = !busy;
         SendButton.Content = busy ? T("Đang dịch…", "Translating…") : T("Dịch & Gửi", "Translate & Send");
         if (message is not null) SetStatus(message, StatusKind.Info);
+    }
+
+    private void AppendTranslationEntry(TranslationItem entry)
+    {
+        TranslationItems.Add(entry);
+        while (TranslationItems.Count > 500)
+        {
+            TranslationItems.RemoveAt(0);
+        }
+        ScrollHistoryToBottom(entry);
+    }
+
+    private void ScrollHistoryToBottom(TranslationItem? target = null)
+    {
+        var item = target ?? (TranslationItems.Count > 0 ? TranslationItems[^1] : null);
+        if (item is null) return;
+
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (ChatPanel.Visibility != Visibility.Visible || TranslationItems.Count == 0) return;
+
+            TranslationsList.ScrollIntoView(item);
+            TranslationsList.UpdateLayout();
+            var scrollViewer = _historyScrollViewer ??= FindDescendant<ScrollViewer>(TranslationsList);
+            if (scrollViewer is not null)
+            {
+                scrollViewer.ChangeView(null, scrollViewer.ScrollableHeight, null, disableAnimation: true);
+            }
+        });
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            var nested = FindDescendant<T>(child);
+            if (nested is not null) return nested;
+        }
+        return null;
     }
 
     private enum StatusKind { Info, Success, Warning, Error }
