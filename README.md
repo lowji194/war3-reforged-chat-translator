@@ -83,7 +83,9 @@ You only need a Google account to get a free **Gemini API key** in about 1 minut
 | `Esc` *(in translator input box)* | Clears your draft and returns focus to Warcraft III |
 | **Translate & Send** button | Translates what you typed inside the tool and sends it directly into Warcraft III |
 
-> **Tip:** API keys are saved locally on your Windows user profile and are never shared anywhere except to the AI provider you configure.
+> **Important Notes:**
+> - **Best in Windowed Mode:** This tool is designed for running Warcraft III in **Windowed** or **Windowed (Fullscreen) / Borderless** mode so both the on-screen Overlay and the pinned tool window stay visible without minimizing the game.
+> - **Privacy:** API keys are saved locally on your Windows user profile and are never shared anywhere except to the AI provider you configure.
 
 ---
 

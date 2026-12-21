@@ -83,7 +83,9 @@ Bạn chỉ cần có tài khoản Google để lấy **Gemini API key** trong k
 | `Esc` *(tại ô nhập của tool)* | Xóa chữ đang nhập và quay lại điều khiển Warcraft III |
 | Nút **Dịch & Gửi** | Dịch nội dung vừa gõ trên cửa sổ tool và gửi vào game hoặc phòng host |
 
-> **Lưu ý:** API key chỉ được lưu an toàn trên máy Windows của riêng bạn và không gửi đi bất kỳ đâu ngoài nhà cung cấp AI bạn đã chọn.
+> **Lưu ý quan trọng:**
+> - **Phù hợp khi chạy game ở chế độ cửa sổ:** Công cụ hoạt động tốt nhất khi bạn đặt Warcraft III ở chế độ **Cửa sổ (Windowed)** hoặc **Cửa sổ toàn màn hình (Windowed Fullscreen / Borderless)** để Overlay và cửa sổ tool ghim góc luôn hiển thị ổn định trên màn hình, tránh bị ẩn hoặc nháy thoát màn hình như chế độ Fullscreen độc chiếm.
+> - **Bảo mật:** API key chỉ được lưu an toàn trên máy Windows của riêng bạn và không gửi đi bất kỳ đâu ngoài nhà cung cấp AI bạn đã chọn.
 
 ---
 
